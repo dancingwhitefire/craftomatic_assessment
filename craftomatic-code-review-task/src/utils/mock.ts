@@ -6,13 +6,15 @@ export const userData = {
   branch_id: "1",
 }
 
-export type Assignment = {
+export type ProjectAssignment = {
   id: string;
   start_date: string;
   end_date: string;
   project_id: string;
   description: string;
   include_weekends: boolean;
+  company_id?: string;
+  branch_id?: string;
   dates: AssignmentDate[];
 }
 
@@ -25,6 +27,9 @@ export type UserAssignment = {
   description: string;
   is_all_day: boolean;
   project_id: string;
+  company_id?: string;
+  branch_id?: string;
+  seen?: boolean;
   dates: AssignmentDate[];
 }
 
@@ -37,6 +42,8 @@ export type TeamAssignment = {
   description: string;
   is_all_day: boolean;
   project_id: string;
+  company_id?: string;
+  branch_id?: string;
   dates: AssignmentDate[];
 }
 
@@ -49,6 +56,8 @@ export type VehicleAssignment = {
   description: string;
   is_all_day: boolean;
   project_id: string;
+  company_id?: string;
+  branch_id?: string;
   dates: AssignmentDate[];
 }
 

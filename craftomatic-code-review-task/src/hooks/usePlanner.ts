@@ -1,11 +1,11 @@
 import { usePlannerStorage } from "../store";
-import { sortDatesArray } from "../craftomatic/assignment/utils";
+import { sortDatesArray, stripLocalSyncFlags } from "../craftomatic/assignment/utils";
 import { isSameDate } from "../utils/date";
-import type { AssignmentDate, LocalAssignment, LocalTeamAssignment, LocalUserAssignment, LocalVehicleAssignment, PlannerState } from "../craftomatic/assignment/types";
+import type { AssignmentDate, LocalProjectAssignment, LocalTeamAssignment, LocalUserAssignment, LocalVehicleAssignment, PlannerState } from "../craftomatic/assignment/types";
 import { assignmentService } from "../craftomatic/assignment/service";
 import { useContext } from "react";
 import { PlannerContext } from "../components/AssignmentPlannerPage";
-import type { Assignment, UserAssignment, VehicleAssignment, TeamAssignment } from "../utils/mock";
+import type { ProjectAssignment, UserAssignment, VehicleAssignment, TeamAssignment } from "../utils/mock";
 import { userData } from "../utils/mock";
 
 export default function usePlanner() {
@@ -34,7 +34,7 @@ export default function usePlanner() {
           end_date: combinedDates[combinedDates.length - 1].date, // update end date to the last date in the combined dates
           dates: combinedDates,
           isUpdated: true,
-      } as LocalAssignment;
+      } as LocalProjectAssignment;
 
     } else {
       // If no existing assignment, create a new one
@@ -49,11 +49,11 @@ export default function usePlanner() {
         company_id: userData?.company_id,
         dates: dates,
         isCreated: true,
-      } as LocalAssignment;
+      } as LocalProjectAssignment;
     }
   }
 
-  function createUserAssignment(projectId: string, dates: AssignmentDate[], userId: string, projectAssignment: Assignment, description: string = "", isAllDay: boolean = true, startTime: string = "07:00", endTime: string = "17:00") {
+  function createUserAssignment(projectId: string, dates: AssignmentDate[], userId: string, projectAssignment: ProjectAssignment, description: string = "", isAllDay: boolean = true, startTime: string = "07:00", endTime: string = "17:00") {
     // Create a new user assignment
     const newUserAssignment = {
       id: crypto.randomUUID(),
@@ -80,7 +80,7 @@ export default function usePlanner() {
     processMerge({paState: updatedProjectAssignments, uaState: updatedUserAssignments});
   }
 
-  function createVehicleAssignment(projectId: string, dates: AssignmentDate[], vehicleId: string, projectAssignment: Assignment, description: string = "", isAllDay: boolean = true, startTime: string = "07:00", endTime: string = "17:00") {
+  function createVehicleAssignment(projectId: string, dates: AssignmentDate[], vehicleId: string, projectAssignment: ProjectAssignment, description: string = "", isAllDay: boolean = true, startTime: string = "07:00", endTime: string = "17:00") {
     // Create a new vehicle assignment
     const newVehicleAssignment = {
       id: crypto.randomUUID(),
@@ -106,7 +106,7 @@ export default function usePlanner() {
     processMerge({paState: updatedProjectAssignments, vaState: updatedVehicleAssignments});
   }
 
-  function createTeamAssignment(projectId: string, dates: AssignmentDate[], teamId: string, projectAssignment: Assignment, description: string = "", isAllDay: boolean = true, startTime: string = "07:00", endTime: string = "17:00") {
+  function createTeamAssignment(projectId: string, dates: AssignmentDate[], teamId: string, projectAssignment: ProjectAssignment, description: string = "", isAllDay: boolean = true, startTime: string = "07:00", endTime: string = "17:00") {
     // Create a new team assignment
     const newTeamAssignment = {
       id: crypto.randomUUID(),
@@ -145,7 +145,7 @@ export default function usePlanner() {
       company_id: userData?.company_id,
       dates: dates,
       isCreated: true,
-    } as LocalAssignment;
+    } as LocalProjectAssignment;
     const updatedProjectAssignments = {...projectAssignments, [projectId]: [...projectAssignments[projectId], newAssignment]};
 
     // Create user assignments for each selected employee
@@ -214,7 +214,7 @@ export default function usePlanner() {
     processMerge({ paState: updatedProjectAssignments, uaState: updatedUserAssignments, vaState: updatedVehicleAssignments, taState: updatedTeamAssignments });
   }
 
-  function editUserAssignment(assignment: UserAssignment, projectAssignment: Assignment, dates: AssignmentDate[], description?: string, isAllDay?: boolean, startTime?: string, endTime?: string) {
+  function editUserAssignment(assignment: UserAssignment, projectAssignment: ProjectAssignment, dates: AssignmentDate[], description?: string, isAllDay?: boolean, startTime?: string, endTime?: string) {
     // Update the user assignment
     const userId = assignment.user_id;
     const updatedUserAssignment = {
@@ -237,14 +237,14 @@ export default function usePlanner() {
       start_date: combinedDates[0].date,
       end_date: combinedDates[combinedDates.length - 1].date,
       isUpdated: true,
-    } as LocalAssignment;
+    } as LocalProjectAssignment;
     const updatedProjectAssignments = { ...projectAssignments, [projectId]: projectAssignments[projectId].map((asgmnt) => asgmnt.id === updatedProjectAssignment.id ? updatedProjectAssignment : asgmnt) };
 
     // Process merging
     processMerge({ paState: updatedProjectAssignments, uaState: updatedUserAssignments });
   }
 
-  function editVehicleAssignment(assignment: VehicleAssignment, projectAssignment: Assignment, dates: AssignmentDate[], description?: string, isAllDay?: boolean, startTime?: string, endTime?: string) {
+  function editVehicleAssignment(assignment: VehicleAssignment, projectAssignment: ProjectAssignment, dates: AssignmentDate[], description?: string, isAllDay?: boolean, startTime?: string, endTime?: string) {
     // Update the vehicle assignment
     const vehicleId = assignment.vehicle_id;
     const updatedVehicleAssignment = {
@@ -267,14 +267,14 @@ export default function usePlanner() {
       start_date: combinedDates[0].date,
       end_date: combinedDates[combinedDates.length - 1].date,
       isUpdated: true,
-    } as LocalAssignment;
+    } as LocalProjectAssignment;
     const updatedProjectAssignments = { ...projectAssignments, [projectId]: projectAssignments[projectId].map((asgmnt) => asgmnt.id === updatedProjectAssignment.id ? updatedProjectAssignment : asgmnt) };
 
     // Process merging
     processMerge({ paState: updatedProjectAssignments, vaState: updatedVehicleAssignments });
   }
 
-  function editTeamAssignment(assignment: TeamAssignment, projectAssignment: Assignment, dates: AssignmentDate[], description?: string, isAllDay?: boolean, startTime?: string, endTime?: string) {
+  function editTeamAssignment(assignment: TeamAssignment, projectAssignment: ProjectAssignment, dates: AssignmentDate[], description?: string, isAllDay?: boolean, startTime?: string, endTime?: string) {
     // Update the team assignment
     const teamId = assignment.team_id;
     const updatedTeamAssignment = {
@@ -297,14 +297,14 @@ export default function usePlanner() {
       start_date: combinedDates[0].date,
       end_date: combinedDates[combinedDates.length - 1].date,
       isUpdated: true,
-    } as LocalAssignment;
+    } as LocalProjectAssignment;
     const updatedProjectAssignments = { ...projectAssignments, [projectId]: projectAssignments[projectId].map((asgmnt) => asgmnt.id === updatedProjectAssignment.id ? updatedProjectAssignment : asgmnt) };
 
     // Process merging
     processMerge({ paState: updatedProjectAssignments, taState: updatedTeamAssignments });
   }
 
-  function editProjectAssignment(assignment: Assignment, dates: AssignmentDate[], addNewDates?: boolean, includesWeekends?: boolean, description?: string, addedEmployees: string[] = [], removedEmployees: string[] = [], addedTeams: string[] = [], removedTeams: string[] = [], addedVehicles: string[] = [], removedVehicles: string[] = []) {
+  function editProjectAssignment(assignment: ProjectAssignment, dates: AssignmentDate[], addNewDates?: boolean, includesWeekends?: boolean, description?: string, addedEmployees: string[] = [], removedEmployees: string[] = [], addedTeams: string[] = [], removedTeams: string[] = [], addedVehicles: string[] = [], removedVehicles: string[] = []) {
     // Update the project assignment
     const projectId = assignment.project_id;
     const updatedAssignment = {
@@ -315,7 +315,7 @@ export default function usePlanner() {
       end_date: dates[dates.length - 1].date,
       include_weekends: includesWeekends ?? assignment.include_weekends,
       isUpdated: true,
-    } as LocalAssignment;
+    } as LocalProjectAssignment;
     const updatedProjectAssignments = { ...projectAssignments, [projectId]: projectAssignments[projectId].map((asgmnt) => asgmnt.id === updatedAssignment.id ? updatedAssignment : asgmnt) };
 
     // Determine which dates were added and removed
@@ -466,7 +466,7 @@ export default function usePlanner() {
   function processMerge({ paState = projectAssignments, uaState = userAssignments, vaState = vehicleAssignments, taState = teamAssignments }: PlannerState) {
     // Process merging for project assignments
     // In addition, re-link user/vehicle/team assignments to the merged assignments as a direct mutation
-    const postMergeProjectAssignments: {[projectId: string]: LocalAssignment[]} = {};
+    const postMergeProjectAssignments: {[projectId: string]: LocalProjectAssignment[]} = {};
     for (const projectId in paState) {
       const userAssignmentsForProject = Object.values(uaState).flat().filter(ua => ua.project_id === projectId && !ua.isDeleted);
       const vehicleAssignmentsForProject = Object.values(vaState).flat().filter(va => va.project_id === projectId && !va.isDeleted);
@@ -502,13 +502,13 @@ export default function usePlanner() {
 
     // Set a new timeout to save changes after a delay
     const timeoutId = setTimeout(() => {
-      saveChanges({ paState: postMergeProjectAssignments, uaState: postMergeUserAssignments, vaState: postMergeVehicleAssignments, taState: postMergeTeamAssignments });
+      void saveChanges({ paState: postMergeProjectAssignments, uaState: postMergeUserAssignments, vaState: postMergeVehicleAssignments, taState: postMergeTeamAssignments });
     }, 5000); // 5 seconds
     saveChangesTimerRef.current = timeoutId;
   }
 
-  function mergeProjectAssignments(assignments: LocalAssignment[], userAssignments: LocalUserAssignment[], vehicleAssignments: LocalVehicleAssignment[], teamAssignments: LocalTeamAssignment[]) {
-    const mergedAssignments: LocalAssignment[] = [];
+  function mergeProjectAssignments(assignments: LocalProjectAssignment[], userAssignments: LocalUserAssignment[], vehicleAssignments: LocalVehicleAssignment[], teamAssignments: LocalTeamAssignment[]) {
+    const mergedAssignments: LocalProjectAssignment[] = [];
     const sorted = assignments.filter(a => a.dates.length).sort((a, b) => new Date(a.dates[0].date).getTime() - new Date(b.dates[0].date).getTime());
     let current = sorted[0];
 
@@ -619,7 +619,7 @@ export default function usePlanner() {
     });
   }
 
-  function canMerge<T extends LocalAssignment | LocalUserAssignment | LocalVehicleAssignment | LocalTeamAssignment>(a: T, b: T) {
+  function canMerge<T extends LocalProjectAssignment | LocalUserAssignment | LocalVehicleAssignment | LocalTeamAssignment>(a: T, b: T) {
     if (a.isDeleted || b.isDeleted) return false;
     const aStart = new Date(a.dates[0].date).getTime();
     const aEnd = new Date(a.dates[a.dates.length - 1].date).getTime();
@@ -631,7 +631,7 @@ export default function usePlanner() {
     return aEnd + DAY_MS >= bStart && bEnd + DAY_MS >= aStart;
   }
 
-  function saveChanges({ paState = projectAssignments, uaState = userAssignments, vaState = vehicleAssignments, taState = teamAssignments }: PlannerState) {
+  async function saveChanges({ paState = projectAssignments, uaState = userAssignments, vaState = vehicleAssignments, taState = teamAssignments }: PlannerState) {
     console.log("State was updated. Looking for changes to save...");
     let changesToSave = false;
 
@@ -646,19 +646,19 @@ export default function usePlanner() {
           }
           // If the assignment has been created and not deleted, create it in the backend
           else if (assignment.isCreated && !assignment.isDeleted) {
-            assignmentService.createProjectAssignment(userData!.company_id, assignment);
-            assignment.isCreated = false; // reset the flag
+            await assignmentService.createProjectAssignment(userData!.company_id, stripLocalSyncFlags(assignment));
+            assignment.isCreated = false;
             changesToSave = true;
           }
           // If the assignment has been updated and not created or deleted, update it in the backend
           else if (!assignment.isCreated && assignment.isUpdated && !assignment.isDeleted) {
-            assignmentService.updateProjectAssignment(userData!.company_id, assignment.id, assignment);
-            assignment.isUpdated = false; // reset the flag
+            await assignmentService.updateProjectAssignment(userData!.company_id, assignment.id, stripLocalSyncFlags(assignment));
+            assignment.isUpdated = false;
             changesToSave = true;
           }
           // If the assignment has been deleted (and not created), delete it in the backend
           else if (assignment.isDeleted && !assignment.isCreated) {
-            assignmentService.deleteProjectAssignment(userData!.company_id, assignment.id);
+            await assignmentService.deleteProjectAssignment(userData!.company_id, assignment.id);
             removedIds.push(assignment.id);
             changesToSave = true;
           }
@@ -677,19 +677,19 @@ export default function usePlanner() {
           }
           // If the assignment has been created and not deleted, create it in the backend
           else if (assignment.isCreated && !assignment.isDeleted) {
-            assignmentService.createUserAssignment(userData!.company_id, assignment);
-            assignment.isCreated = false; // reset the flag
+            await assignmentService.createUserAssignment(userData!.company_id, stripLocalSyncFlags(assignment));
+            assignment.isCreated = false;
             changesToSave = true;
           }
           // If the assignment has been updated and not created or deleted, update it in the backend
           else if (!assignment.isCreated && assignment.isUpdated && !assignment.isDeleted) {
-            assignmentService.updateUserAssignment(userData!.company_id, assignment.id, assignment);
-            assignment.isUpdated = false; // reset the flag
+            await assignmentService.updateUserAssignment(userData!.company_id, assignment.id, stripLocalSyncFlags(assignment));
+            assignment.isUpdated = false;
             changesToSave = true;
           }
           // If the assignment has been deleted (and not created), delete it in the backend
           else if (assignment.isDeleted && !assignment.isCreated) {
-            assignmentService.deleteUserAssignment(userData!.company_id, assignment.id);
+            await assignmentService.deleteUserAssignment(userData!.company_id, assignment.id);
             removedIds.push(assignment.id);
             changesToSave = true;
           }
@@ -708,19 +708,19 @@ export default function usePlanner() {
           }
           // If the assignment has been created and not deleted, create it in the backend
           else if (assignment.isCreated && !assignment.isDeleted) {
-            assignmentService.createVehicleAssignment(userData!.company_id, assignment);
-            assignment.isCreated = false; // reset the flag
+            await assignmentService.createVehicleAssignment(userData!.company_id, stripLocalSyncFlags(assignment));
+            assignment.isCreated = false;
             changesToSave = true;
           }
           // If the assignment has been updated and not created or deleted, update it in the backend
           else if (!assignment.isCreated && assignment.isUpdated && !assignment.isDeleted) {
-            assignmentService.updateVehicleAssignment(userData!.company_id, assignment.id, assignment);
-            assignment.isUpdated = false; // reset the flag
+            await assignmentService.updateVehicleAssignment(userData!.company_id, assignment.id, stripLocalSyncFlags(assignment));
+            assignment.isUpdated = false;
             changesToSave = true;
           }
           // If the assignment has been deleted (and not created), delete it in the backend
           else if (assignment.isDeleted && !assignment.isCreated) {
-            assignmentService.deleteVehicleAssignment(userData!.company_id, assignment.id);
+            await assignmentService.deleteVehicleAssignment(userData!.company_id, assignment.id);
             removedIds.push(assignment.id);
             changesToSave = true;
           }
@@ -739,19 +739,19 @@ export default function usePlanner() {
           }
           // If the assignment has been created and not deleted, create it in the backend
           else if (assignment.isCreated && !assignment.isDeleted) {
-            assignmentService.createTeamAssignment(userData!.company_id, assignment);
-            assignment.isCreated = false; // reset the flag
+            await assignmentService.createTeamAssignment(userData!.company_id, stripLocalSyncFlags(assignment));
+            assignment.isCreated = false;
             changesToSave = true;
           }
           // If the assignment has been updated and not created or deleted, update it in the backend
           else if (!assignment.isCreated && assignment.isUpdated && !assignment.isDeleted) {
-            assignmentService.updateTeamAssignment(userData!.company_id, assignment.id, assignment);
-            assignment.isUpdated = false; // reset the flag
+            await assignmentService.updateTeamAssignment(userData!.company_id, assignment.id, stripLocalSyncFlags(assignment));
+            assignment.isUpdated = false;
             changesToSave = true;
           }
           // If the assignment has been deleted (and not created), delete it in the backend
           else if (assignment.isDeleted && !assignment.isCreated) {
-            assignmentService.deleteTeamAssignment(userData!.company_id, assignment.id);
+            await assignmentService.deleteTeamAssignment(userData!.company_id, assignment.id);
             removedIds.push(assignment.id);
             changesToSave = true;
           }

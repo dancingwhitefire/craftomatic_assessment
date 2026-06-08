@@ -1,8 +1,8 @@
-import type { Assignment, UserAssignment, TeamAssignment, VehicleAssignment } from "../../utils/mock";
+import type { ProjectAssignment, UserAssignment, TeamAssignment, VehicleAssignment } from "../../utils/mock";
 
 export type AssignmentDate = { date: string, selected: boolean };
 
-export type LocalAssignment = Assignment & {
+export type LocalProjectAssignment = ProjectAssignment & {
   isCreated?: boolean;
   isUpdated?: boolean;
   isDeleted?: boolean;
@@ -27,7 +27,7 @@ export type LocalVehicleAssignment = VehicleAssignment & {
 }
 
 export type PlannerState = {
-  paState?: {[projectId: string]: LocalAssignment[]};
+  paState?: {[projectId: string]: LocalProjectAssignment[]};
   taState?: {[teamId: string]: LocalTeamAssignment[]};
   uaState?: {[userId: string]: LocalUserAssignment[]};
   vaState?: {[vehicleId: string]: LocalVehicleAssignment[]};

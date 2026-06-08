@@ -1,7 +1,7 @@
-import type { Assignment, UserAssignment, TeamAssignment, VehicleAssignment } from "../../utils/mock";
+import type { ProjectAssignment, UserAssignment, TeamAssignment, VehicleAssignment } from "../../utils/mock";
 
 export const assignmentService = {
-    async getProjectAssignmentsByCompanyId(companyId: string): Promise<Assignment[]> {
+    async getProjectAssignmentsByCompanyId(companyId: string): Promise<ProjectAssignment[]> {
         try {
             const response = await fetch(`/api/companies/${companyId}/assignments`, {
                 method: 'GET',
@@ -16,7 +16,7 @@ export const assignmentService = {
         }
     },
 
-    async createProjectAssignment(companyId: string, data: Assignment): Promise<Assignment> {
+    async createProjectAssignment(companyId: string, data: ProjectAssignment): Promise<ProjectAssignment> {
         try {
             const response = await fetch(`/api/companies/${companyId}/assignments`, {
                 method: 'POST',
@@ -33,7 +33,7 @@ export const assignmentService = {
         }
     },
 
-    async updateProjectAssignment(companyId: string, assignmentId: string, data: Assignment): Promise<Assignment> {
+    async updateProjectAssignment(companyId: string, assignmentId: string, data: ProjectAssignment): Promise<ProjectAssignment> {
         try {
             const response = await fetch(`/api/companies/${companyId}/assignments/${assignmentId}`, {
                 method: 'PUT',

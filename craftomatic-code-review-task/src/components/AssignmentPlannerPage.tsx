@@ -1,6 +1,6 @@
 import { createContext, useEffect, useRef, useState } from "react";
 import { usePlannerState, usePlannerStorage } from "../store";
-import type { BranchTimeOff, TimeOff, UserAssignment, Assignment, TeamAssignment, VehicleAssignment } from "../utils/mock";
+import type { BranchTimeOff, TimeOff, UserAssignment, ProjectAssignment, TeamAssignment, VehicleAssignment } from "../utils/mock";
 import DateNavigation from "./DateNavigation";
 import PlannerTableHeaders from "./PlannerTableHeaders";
 import useMediaQuery from "../hooks/useMediaQuery";
@@ -66,7 +66,7 @@ export default function AssignmentPlannerPage() {
     }
 
     async function fetchProjectData() {
-      const projectAssignments: Record<string, Assignment[]> = {};
+      const projectAssignments: Record<string, ProjectAssignment[]> = {};
 
       // Fetch resources in parallel
       const [companyProjects, companyAssignments] = await Promise.all([
@@ -155,7 +155,7 @@ export default function AssignmentPlannerPage() {
 
     useEffect(() => {
       function handleBeforeUnload() {
-        saveChanges({});
+        void saveChanges({});
       }
       window.addEventListener('beforeunload', handleBeforeUnload); // save changes when the user is about to leave the page
 

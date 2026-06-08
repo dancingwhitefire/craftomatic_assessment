@@ -1,0 +1,22 @@
+{
+  "name": "craftomatic-planner",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Greenfield resource-planning module implementing the architecture from TECHNICAL_ASSESSMENT.md (Parts 2-4).",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:domain": "npm run test --workspace @craftomatic/domain",
+    "dev:server": "npm run dev --workspace @craftomatic/server",
+    "dev:web": "npm run dev --workspace @craftomatic/web"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,8 +1,8 @@
 import { create } from "zustand";
 import { createJSONStorage, devtools, persist } from "zustand/middleware";
 import { storage } from "./storage";
-import { Assignment, BranchTimeOff, Department, Project, ProjectCategory, Team, TeamAssignment, TimeOff, User, UserAssignment, UserCategory, Vehicle, VehicleAssignment } from "~/integrations/graphql/api";
-import type { LocalAssignment, LocalUserAssignment, LocalTeamAssignment, LocalVehicleAssignment } from "../craftomatic/assignment/types";
+import type { BranchTimeOff, Department, Project, ProjectCategory, ProjectAssignment, Team, TeamAssignment, TimeOff, User, UserAssignment, UserCategory, Vehicle, VehicleAssignment } from "../utils/mock";
+import type { LocalProjectAssignment, LocalUserAssignment, LocalTeamAssignment, LocalVehicleAssignment } from "../craftomatic/assignment/types";
 import { View } from "../craftomatic/planner/enum";
 import { getWeekNumber } from "../craftomatic/planner/utils";
 
@@ -15,9 +15,9 @@ type PlannerStorage = {
   userAssignments: Record<string, LocalUserAssignment[]>;
   setUserAssignments: (data: Record<string, LocalUserAssignment[]>) => void;
   updateUserAssignments: (userId: string, assignments: LocalUserAssignment[]) => void;
-  projectAssignments: Record<string, LocalAssignment[]>;
-  setProjectAssignments: (data: Record<string, LocalAssignment[]>) => void;
-  updateProjectAssignments: (projectId: string, assignments: LocalAssignment[]) => void;
+  projectAssignments: Record<string, LocalProjectAssignment[]>;
+  setProjectAssignments: (data: Record<string, LocalProjectAssignment[]>) => void;
+  updateProjectAssignments: (projectId: string, assignments: LocalProjectAssignment[]) => void;
   teamAssignments: Record<string, LocalTeamAssignment[]>;
   setTeamAssignments: (data: Record<string, LocalTeamAssignment[]>) => void;
   updateTeamAssignments: (teamId: string, assignments: LocalTeamAssignment[]) => void;
@@ -120,8 +120,8 @@ type PlannerState = {
   setView: (view: View) => void;
   selectedTimeOff: TimeOff | BranchTimeOff | null;
   setSelectedTimeOff: (timeOff: TimeOff | BranchTimeOff | null) => void;
-  selectedAssignment: Assignment | UserAssignment | TeamAssignment | VehicleAssignment | null;
-  setSelectedAssignment: (assignment: Assignment | UserAssignment | TeamAssignment | VehicleAssignment | null) => void;
+  selectedAssignment: ProjectAssignment | UserAssignment | TeamAssignment | VehicleAssignment | null;
+  setSelectedAssignment: (assignment: ProjectAssignment | UserAssignment | TeamAssignment | VehicleAssignment | null) => void;
   quickTimeOff: { userId: string; start: number, end?: number } | null;
   startQuickTimeOff: (userId: string, start: number) => void;
   endQuickTimeOff: (end: number) => void;
